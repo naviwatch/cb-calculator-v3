@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Creedbreaker DPS calculator</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="descriptions.js"></script>
+    <script defer src="trello-data.js"></script>
+    <script defer src="model.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <noscript>This calculator requires JavaScript to calculate results.</noscript>
+    <main>
+      <header>
+        <h1 data-copy="title">Creedbreaker DPS calculator</h1>
+        <p data-copy="introduction"></p>
+        <p>
+          Data snapshot: <time id="snapshot-date"></time>.
+          <a href="https://trello.com/b/qIeAwy5m/a-888-project-creedbreaker-official-trello"
+            >Official Trello</a
+          >
+        </p>
+      </header>
+
+      <div class="calculator-layout">
+        <div class="calculator-inputs">
+          <section aria-labelledby="weapon-title">
+            <h2 id="weapon-title" data-copy="weaponHeading">Weapon</h2>
+            <label for="search" data-copy="searchLabel">Search weapons</label>
+            <input id="search" type="search" autocomplete="off" aria-describedby="search-count" />
+            <p id="search-count" role="status"></p>
+            <label for="weapon" data-copy="weaponLabel">Select weapon</label>
+            <select id="weapon" size="6"></select>
+            <div id="weapon-info"></div>
+            <div id="mode-row" hidden>
+              <label for="weapon-mode">Weapon mode</label>
+              <select id="weapon-mode"></select>
+            </div>
+          </section>
+
+          <section aria-labelledby="situation-title">
+            <h2 id="situation-title" data-copy="situationHeading">Situation</h2>
+            <div class="fields">
+              <div>
+                <label for="range" data-copy="rangeLabel">Range</label>
+                <select id="range">
+                  <option value="base">Within drop-off range</option>
+                  <option value="dropoff">Outside drop-off range</option>
+                </select>
+              </div>
+              <div>
+                <label for="hit" data-copy="hitLabel">Hit location</label>
+                <select id="hit">
+                  <option value="body">Body</option>
+                  <option value="head">Head</option>
+                  <option value="leg">Leg</option>
+                </select>
+              </div>
+              <div>
+                <label for="crit" data-copy="critLabel">Critical-hit scenario</label>
+                <select id="crit">
+                  <option value="average">Average with exposure</option>
+                  <option value="current">Next hit only</option>
+                  <option value="none">No critical hits</option>
+                  <option value="always">Every hit is critical</option>
+                </select>
+              </div>
+              <div>
+                <label for="exposure" data-copy="exposureLabel">Starting exposure</label>
+                <input
+                  id="exposure"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  value="1"
+                  aria-describedby="exposure-help"
+                />
+              </div>
+            </div>
+            <p id="exposure-help" data-copy="exposureHelp"></p>
+            <div>
+              <label for="anomaly-health" data-copy="anomalyHealthLabel"
+                >Anomaly current health (optional)</label
+              >
+              <input
+                id="anomaly-health"
+                type="number"
+                min="0"
+                step="any"
+                aria-describedby="anomaly-health-help ttk-status"
+              />
+              <p id="anomaly-health-help" data-copy="anomalyHealthHelp"></p>
+            </div>
+            <div id="health-row" hidden>
+              <label for="target-health" data-copy="targetHealthLabel">Target maximum health</label>
+              <input
+                id="target-health"
+                type="number"
+                min="1"
+                step="1"
+                aria-describedby="target-health-help"
+              />
+              <p id="target-health-help" data-copy="targetHealthHelp"></p>
+            </div>
+            <div id="melee-row" hidden>
+              <label for="attack" data-copy="attackLabel">Melee attack</label>
+              <select id="attack">
+                <option value="light">Light attack</option>
+                <option value="heavy">Heavy attack</option>
+              </select>
+              <div id="heavy-rate-row" hidden>
+                <label for="heavy-rate" data-copy="heavyRateLabel">Heavy attacks per minute</label>
+                <input
+                  id="heavy-rate"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  aria-describedby="heavy-rate-help"
+                />
+                <p id="heavy-rate-help" data-copy="heavyRateHelp"></p>
+              </div>
+            </div>
+          </section>
+
+          <section aria-labelledby="buff-title">
+            <h2 id="buff-title" data-copy="buffsHeading">Buffs</h2>
+            <p data-copy="buffsHelp"></p>
+            <h3 data-copy="classHeading">Class</h3>
+            <p data-copy="classHelp"></p>
+            <div id="class-buffs"></div>
+            <h3 data-copy="deckHeading">Skill decks</h3>
+            <p data-copy="deckHelp"></p>
+            <div id="deck-buffs"></div>
+          </section>
+
+          <section aria-labelledby="active-buffs-title">
+            <h2 id="active-buffs-title" data-copy="activeBuffsHeading">Selected buff breakdown</h2>
+            <p data-copy="activeBuffsHelp"></p>
+            <div id="active-buffs" aria-live="polite"></div>
+          </section>
+
+          <section>
+            <h2 data-copy="explanationHeading">About these numbers</h2>
+            <p data-copy="explanation"></p>
+            <p>
+              <a href="https://trello.com/c/jF9GBOCS/239-weapon-stats">Weapon stats and exposure</a>
+              |
+              <a href="https://trello.com/c/NDz81hBz/457-in-game-term-explanations"
+                >Critical-hit rules</a
+              >
+            </p>
+          </section>
+        </div>
+        <section
+          class="results-panel"
+          aria-labelledby="results-title"
+          aria-live="polite"
+          aria-atomic="true"
+          tabindex="0"
+        >
+          <h2 id="results-title" data-copy="resultsHeading">Results</h2>
+          <dl class="results">
+            <div>
+              <dt data-copy="firingLabel">Firing DPS</dt>
+              <dd id="burst-result">—</dd>
+            </div>
+            <div>
+              <dt data-copy="sustainedLabel">Sustained DPS</dt>
+              <dd id="sustained-result">—</dd>
+            </div>
+            <div>
+              <dt data-copy="ttkLabel">Estimated TTK</dt>
+              <dd><span id="ttk-result">—</span> <small id="ttk-details"></small></dd>
+            </div>
+          </dl>
+          <p id="ttk-status"></p>
+          <dl id="breakdown"></dl>
+          <div id="warnings"></div>
+        </section>
+      </div>
+      <footer><p data-copy="footer"></p></footer>
+    </main>
+    <div class="mobile-results" aria-hidden="true">
+      <div>
+        <span data-copy="firingLabel">Firing DPS</span><strong id="mobile-burst-result">—</strong>
+      </div>
+      <div>
+        <span data-copy="sustainedLabel">Sustained DPS</span
+        ><strong id="mobile-sustained-result">—</strong>
+      </div>
+      <div>
+        <span data-copy="ttkLabel">Estimated TTK</span><strong id="mobile-ttk-result">—</strong
+        ><small id="mobile-ttk-details"></small>
+      </div>
+    </div>
+  </body>
+</html>
